@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>EOC AI Agent</title>
+
+    <link rel="stylesheet" href="index.css">
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-page">
+    <div class="login-card">
+        <h2 id="authTitle">Innomergence EOC</h2>
+        <p class="login-subtitle" id="authSubtitle">
+            Sign in with your EOC role, email, and password to continue.
+        </p>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginRole">Role</label>
+                <select id="loginRole" required autocomplete="off" style="color: #6b7280;">
+                    <option value="" selected disabled>Select your role</option>
+                    <option value="EOC Director" style="color: #111827;">EOC Director</option>
+                    <option value="Information Officer" style="color: #111827;">Information Officer</option>
+                    <option value="Risk Officer" style="color: #111827;">Risk Officer</option>
+                    <option value="Liaison Officer" style="color: #111827;">Liaison Officer</option>
+                    <option value="Operations Section" style="color: #111827;">Operations Section</option>
+                    <option value="Planning Section" style="color: #111827;">Planning Section</option>
+                    <option value="Logistics Section" style="color: #111827;">Logistics Section</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" placeholder="you@example.com" required />
+            </div>
+
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter password" required />
+            </div>
+
+            <div class="forgot-password-link">
+                <button type="button" id="forgotPasswordBtn" class="link-button">Forgot Password?</button>
+                <span style="margin: 0 8px; color: var(--muted);">|</span>
+                <a href="admin.html" class="link-button" style="text-decoration: none;">Admin Page</a>
+            </div>
+
+            <button type="submit" class="login-button" id="authSubmitBtn">Sign in</button>
+        </form>
+
+        <div class="divider">
+            <span>OR</span>
+        </div>
+
+        <!-- Google Sign-In Button -->
+        <div id="googleSignInButton" class="google-signin-container">
+            <div id="googleSignInFallback" style="display: none;">
+                <button type="button" class="login-button" style="background: #4285f4; border: none; cursor: pointer;" onclick="alert('Please configure Google OAuth Client ID in index.js')">
+                    <span style="display: inline-flex; align-items: center; gap: 8px;">
+                        <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+                            <g fill="#000" fill-rule="evenodd">
+                                <path d="M9 3.48c1.69 0 2.83.73 3.48 1.34l2.54-2.48C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.96l2.91 2.26C4.6 5.05 6.62 3.48 9 3.48z" fill="#EA4335"/>
+                                <path d="M17.64 9.2c0-.74-.06-1.28-.19-1.84H9v3.34h4.96c-.21 1.18-.84 2.18-1.79 2.85l2.75 2.13c1.63-1.5 2.72-3.7 2.72-6.48z" fill="#4285F4"/>
+                                <path d="M3.88 10.78A5.54 5.54 0 0 1 3.58 9c0-.62.11-1.22.3-1.78L.96 4.96A9.008 9.008 0 0 0 0 9c0 1.45.35 2.82.96 4.04l2.92-2.26z" fill="#FBBC05"/>
+                                <path d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.75-2.13c-.76.53-1.78.9-3.21.9-2.38 0-4.4-1.57-5.12-3.74L.96 13.04C2.45 15.98 5.48 18 9 18z" fill="#34A853"/>
+                            </g>
+                        </svg>
+                        Sign in with Google
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <p class="login-hint">
+            <span id="authToggleText">Don't have an account?</span>
+            <button type="button" id="toggleAuthMode" class="link-button">Create account</button>
+        </p>
+        <p class="login-hint small">
+            Demo only – authentication is handled in the browser.
+        </p>
+    </div>
+</div>
+
+    <!-- Password Recovery Modal -->
+    <div id="passwordRecoveryModal" class="recovery-modal" style="display: none;">
+        <div class="recovery-modal-content">
+            <div class="recovery-modal-header">
+                <h2>🔐 Password Recovery</h2>
+                <button class="close-modal" onclick="closePasswordRecovery()">×</button>
+            </div>
+            
+            <div id="recoveryStep1" class="recovery-step">
+                <p class="recovery-description">Enter your email and role to verify your identity.</p>
+                <form id="recoveryVerifyForm">
+                    <div class="form-group">
+                        <label for="recoveryEmail">Email</label>
+                        <input type="email" id="recoveryEmail" placeholder="you@example.com" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="recoveryRole">Role</label>
+                        <select id="recoveryRole" required>
+                            <option value="">Select your role</option>
+                            <option value="EOC Director">EOC Director</option>
+                            <option value="Information Officer">Information Officer</option>
+                            <option value="Risk Officer">Risk Officer</option>
+                            <option value="Liaison Officer">Liaison Officer</option>
+                            <option value="Operations Section">Operations Section</option>
+                            <option value="Planning Section">Planning Section</option>
+                            <option value="Logistics Section">Logistics Section</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="login-button">Verify Identity</button>
+                </form>
+            </div>
+
+            <div id="recoveryStep2" class="recovery-step" style="display: none;">
+                <p class="recovery-description">Set your new password.</p>
+                <form id="recoveryResetForm">
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword" placeholder="Enter new password (min 4 characters)" required minlength="4" />
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" placeholder="Confirm new password" required minlength="4" />
+                    </div>
+                    <div id="passwordMismatch" class="error-message" style="display: none;">
+                        Passwords do not match!
+                    </div>
+                    <button type="submit" class="login-button">Reset Password</button>
+                </form>
+            </div>
+
+            <div id="recoverySuccess" class="recovery-step" style="display: none;">
+                <div class="success-message">
+                    <div class="success-icon">✅</div>
+                    <h3>Password Reset Request Sent!</h3>
+                    <p>An email has been sent to the admin. You will receive a password reset link shortly.</p>
+                    <button type="button" class="login-button" onclick="closePasswordRecovery()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Sign-In Role Selection Modal -->
+    <div id="googleRoleModal" class="recovery-modal" style="display: none;">
+        <div class="recovery-modal-content">
+            <div class="recovery-modal-header">
+                <h2>Select Your Role</h2>
+                <button class="close-modal" onclick="closeGoogleRoleModal()">×</button>
+            </div>
+            
+            <div class="recovery-step">
+                <p class="recovery-description">Please select your EOC role to complete signup.</p>
+                <form id="googleRoleForm">
+                    <div class="form-group">
+                        <label for="googleRoleSelect">Role</label>
+                        <select id="googleRoleSelect" required>
+                            <option value="">Select your role</option>
+                            <option value="EOC Director">EOC Director</option>
+                            <option value="Information Officer">Information Officer</option>
+                            <option value="Risk Officer">Risk Officer</option>
+                            <option value="Liaison Officer">Liaison Officer</option>
+                            <option value="Operations Section">Operations Section</option>
+                            <option value="Planning Section">Planning Section</option>
+                            <option value="Logistics Section">Logistics Section</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="login-button">Complete Signup</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Recovery Modal -->
+    <div id="passwordRecoveryModal" class="recovery-modal" style="display: none;">
+        <div class="recovery-modal-content">
+            <div class="recovery-modal-header">
+                <h2>🔐 Password Recovery</h2>
+                <button class="close-modal" onclick="closePasswordRecovery()">×</button>
+            </div>
+            
+            <div id="recoveryStep1" class="recovery-step">
+                <p class="recovery-description">Enter your email and role to verify your identity.</p>
+                <form id="recoveryVerifyForm">
+                    <div class="form-group">
+                        <label for="recoveryEmail">Email</label>
+                        <input type="email" id="recoveryEmail" placeholder="you@example.com" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="recoveryRole">Role</label>
+                        <select id="recoveryRole" required>
+                            <option value="">Select your role</option>
+                            <option value="EOC Director">EOC Director</option>
+                            <option value="Information Officer">Information Officer</option>
+                            <option value="Risk Officer">Risk Officer</option>
+                            <option value="Liaison Officer">Liaison Officer</option>
+                            <option value="Operations Section">Operations Section</option>
+                            <option value="Planning Section">Planning Section</option>
+                            <option value="Logistics Section">Logistics Section</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="login-button">Verify Identity</button>
+                </form>
+            </div>
+
+            <div id="recoveryStep2" class="recovery-step" style="display: none;">
+                <p class="recovery-description">Set your new password.</p>
+                <form id="recoveryResetForm">
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword" placeholder="Enter new password (min 4 characters)" required minlength="4" />
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" placeholder="Confirm new password" required minlength="4" />
+                    </div>
+                    <div id="passwordMismatch" class="error-message" style="display: none;">
+                        Passwords do not match!
+                    </div>
+                    <button type="submit" class="login-button">Reset Password</button>
+                </form>
+            </div>
+
+            <div id="recoverySuccess" class="recovery-step" style="display: none;">
+                <div class="success-message">
+                    <div class="success-icon">✅</div>
+                    <h3>Password Reset Successful!</h3>
+                    <p>Your password has been updated. You can now log in with your new password.</p>
+                    <button type="button" class="login-button" onclick="closePasswordRecovery()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Main App (hidden until logged in) -->
+    <div class="app-grid" id="appGrid">
+        <aside class="pill-bar">
+            <div class="pill-toggle" id="pillToggle">☰</div>
+            <ul class="pill-list">
+                <li onclick="startNewChat()">
+                    <span>💬</span><span class="label">New Chat</span>
+                </li>
+                <li onclick="openSettings()">
+                    <span>⚙️</span><span class="label">Settings</span>
+                </li>
+                <li onclick="clearConversation()">
+                    <span>🗑️</span><span class="label">Clear Chat</span>
+                </li>
+            
+                <li onclick="saveCurrentConversation()">
+                    <span>💾</span><span class="label">Save Chat</span>
+                </li>
+                <li onclick="clearAllData()">
+                    <span>🧹</span><span class="label">Clear All Data</span>
+                </li>
+
+                <!-- Conversation History Section -->
+                <li class="history-section">
+                    <span>📝</span>
+                    <span class="label">Chat History</span>
+                </li>
+                <div id="conversationHistory" class="conversation-history">
+                    <!-- Conversation history will be populated here -->
+                </div>
+                <!-- Logout -->
+                <li onclick="logoutUser()">
+                    <span>🔒</span>
+                    <span class="label">Logout</span>
+                </li>
+            </ul>
+        </aside>
+        
+
+        <main class="page">
+            <div class="logo-header">
+                <div class="logo-container-main">
+                    <div class="logo-main">
+                        <span class="logo-text-main">Inn</span>
+                        <svg class="logo-icon-main rotating-globe-main" viewBox="0 0 100 100">
+                            <!-- Globe base circle with gradient for 3D effect -->
+                            <defs>
+                                <linearGradient id="oceanGradientMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#005F7B;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#e55a3a;stop-opacity:1" />
+                                </linearGradient>
+                                <linearGradient id="landGradientMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#ffb8a3;stop-opacity:1" />
+                                </linearGradient>
+                                <radialGradient id="globeHighlightMain" cx="30%" cy="30%">
+                                    <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.3" />
+                                    <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0" />
+                                </radialGradient>
+                            </defs>
+                            
+                            <!-- Ocean background -->
+                            <circle cx="50" cy="50" r="48" fill="url(#oceanGradientMain)" stroke="#F57251" stroke-width="1.5"/>
+                            
+                            <!-- North America - large and prominent on left -->
+                            <path d="M 10 20 Q 15 18 20 22 Q 25 26 24 30 Q 23 35 20 38 Q 18 40 15 38 Q 12 35 10 30 Q 10 25 10 20 Z" 
+                                  fill="url(#landGradientMain)" stroke="#ffffff" stroke-width="1"/>
+                            <path d="M 15 38 Q 18 36 22 38 Q 25 40 24 45 Q 23 50 20 52 Q 17 50 15 45 Q 15 40 15 38 Z" 
+                                  fill="url(#landGradientMain)" stroke="#ffffff" stroke-width="1"/>
+                            
+                            <!-- South America - large vertical shape on left -->
+                            <path d="M 18 50 Q 20 48 22 50 Q 24 52 23 58 Q 22 65 20 70 Q 18 68 17 62 Q 18 55 18 50 Z" 
+                                  fill="url(#landGradientMain)" stroke="#ffffff" stroke-width="1"/>
+                            
+                            <!-- Africa - large and prominent in center -->
+                            <path d="M 50 30 Q 55 28 60 32 Q 62 36 61 42 Q 60 50 58 58 Q 56 65 52 68 Q 48 65 46 58 Q 44 50 43 42 Q 42 36 44 32 Q 47 28 50 30 Z" 
+                                  fill="url(#landGradientMain)" stroke="#ffffff" stroke-width="1"/>
+                            
+                            <!-- Europe - above Africa -->
+                            <path d="M 45 22 Q 48 20 52 22 Q 55 24 54 28 Q 53 32 51 35 Q 49 32 47 30 Q 45 28 45 24 Q 45 23 45 22 Z" 
+                                  fill="url(#landGradientMain)" stroke="#ffffff" stroke-width="1"/>
+                            
+                            <!-- Asia - large on right side -->
+                            <path d="M 60 22 Q 63 20 68 22 Q 72 24 71 28 Q 70 32 68 35 Q 65 32 62 30 Q 60 28 60 24 Q 60 23 60 22 Z" 
+                                  fill="url(#landGradientMain)" stroke="#ffffff" stroke-width="1"/>
+                            <path d="M 75 20 Q 78 18 82 22 Q 85 26 84 30 Q 83 35 80 38 Q 77 35 75 30 Q 75 25 75 20 Z" 
+                                  fill="url(#landGradientMain)" stroke="#ffffff" stroke-width="1"/>
+                            
+                            <!-- Australia - bottom right -->
+                            <path d="M 72 58 Q 75 56 78 58 Q 81 60 80 64 Q 79 68 76 70 Q 73 68 72 64 Q 72 60 72 58 Z" 
+                                  fill="url(#landGradientMain)" stroke="#ffffff" stroke-width="1"/>
+                            
+                            <!-- 3D highlight effect -->
+                            <circle cx="50" cy="50" r="48" fill="url(#globeHighlightMain)"/>
+                            
+                            <!-- Prominent grid lines for rotation visibility -->
+                            <ellipse cx="50" cy="50" rx="48" ry="24" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.5"/>
+                            <ellipse cx="50" cy="50" rx="48" ry="24" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.5" transform="rotate(90 50 50)"/>
+                            <line x1="50" y1="2" x2="50" y2="98" stroke="#ffffff" stroke-width="1.5" opacity="0.5"/>
+                        </svg>
+                        <span class="logo-text-main">mergence</span>
+                    </div>
+                    <div class="logo-solutions-main">Solutions</div>
+                </div>
+            </div>
+            <h2 class="greet">Hello User!</h2>
+
+            <section class="chatbox">
+                <div id="chat-container"></div>
+
+                <!-- File list display -->
+                <div id="file-list-container" class="file-list-container" style="display: none;">
+                    <div class="file-list-header">
+                        <span>Attached Files</span>
+                    </div>
+                    <div id="file-list" class="file-list">
+                        <!-- Files will be displayed here -->
+                    </div>
+                </div>
+
+                <!-- input row -->
+                <div class="input-row">
+                    <button class="attach-btn" id="attachBtn" title="Attach">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 5v14M5 12h14" stroke="#111827" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                    <input type="file" id="fileInput" style="display:none" multiple />
+
+                    <div class="input-field">
+                        <textarea id="question-input" rows="1" placeholder="Type your question..."
+                            oninput="autoResize(this)" onkeydown="handleKeyPress(event)"></textarea>
+                    </div>
+
+                    <!-- mic -->
+                    <button class="mic-btn" id="micBtn" title="Voice input">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 14a3 3 0 0 0 3-3V7a3 3 0 0 0-6 0v4a3 3 0 0 0 3 3z" stroke="#111827"
+                                stroke-width="1.6" />
+                            <path d="M19 11a7 7 0 0 1-14 0" stroke="#111827" stroke-width="1.6" />
+                            <path d="M12 19v3" stroke="#111827" stroke-width="1.6" />
+                        </svg>
+                    </button>
+
+                    <!-- send -->
+                    <button class="send-btn" id="sendBtn" title="Send">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 19V6" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+                            <path d="M5 12l7-7 7 7" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <div class="cards-row">
+                <div class="card">
+                    <div>🗺️</div>
+                    <h4><a href="https://www2.gov.bc.ca/gov/content/governments/organizational-structure/ministries-organizations/ministries/emergency-management-and-climate-readiness" target="_blank">STAY UPDATED</a></h4>
+                    <p>Explore Climate and Emergency Ministry.</p>
+                </div>
+                <div class="card">
+                    <div>▶️</div>
+                    <h4><a href="https://www.youtube.com/@digitaleoc9003/videos  https://YOUR-LINK-HERE.com" target="_blank">VIDEO TUTORIALS</a></h4>
+                    <p>Learn about Emergency Management by our tutorial video.</p>
+                </div>
+                <div class="card">
+                    <div>🔍</div>
+                    <h4><a href="https://www.safernetwork.org/situational-awareness" target="_blank">EXPLORE AWARENESS</a></h4>
+                    <p>Explore a bunch of situational awareness sites</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Voice Assistant Fullscreen Loader -->
+    <div id="voiceAssistantLoader" class="voice-assistant-loader" style="display: none;">
+        <button class="close-voice-loader" onclick="closeVoiceAssistant()" title="Close">×</button>
+        <iframe id="voiceAssistantFrame" src="" frameborder="0"></iframe>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="settings-modal" style="display: none;">
+        <div class="settings-modal-content">
+            <div class="settings-modal-header">
+                <h2>⚙️ Settings</h2>
+                <button class="close-modal" onclick="closeSettings()">×</button>
+            </div>
+            
+            <div class="settings-content">
+                <!-- Theme Settings -->
+                <div class="settings-section">
+                    <h3>🎨 Theme</h3>
+                    <div class="settings-item">
+                        <label for="themeSelect">Choose theme</label>
+                        <select id="themeSelect" onchange="updateTheme(this.value)">
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                            <option value="auto">Auto (System)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Chat Settings -->
+                <div class="settings-section">
+                    <h3>💬 Chat</h3>
+                    <div class="settings-item">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="showTimestamps" onchange="updateSetting('showTimestamps', this.checked)">
+                            <span>Show timestamps</span>
+                        </label>
+                    </div>
+                    <div class="settings-item">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="autoScroll" onchange="updateSetting('autoScroll', this.checked)" checked>
+                            <span>Auto-scroll messages</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Print -->
+                <div class="settings-section">
+                    <h3>📄 Conversation</h3>
+                    <div class="settings-item">
+                        <button class="settings-button" onclick="printConversation()">Print Conversation</button>
+                        <p class="settings-hint">Print your conversation</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-footer">
+                <button type="button" class="login-button" onclick="closeSettings()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>

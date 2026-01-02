@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EOC Voice Assistant</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", system-ui, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b, #0f172a);
+      background-size: 300% 300%;
+      animation: bgAnimate 12s infinite alternate;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    @keyframes bgAnimate {
+      0% { background-position: left top; }
+      100% { background-position: right bottom; }
+    }
+
+    h1 {
+      font-size: 2.6rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    #subtitle {
+      font-size: 1.1rem;
+      opacity: 0.8;
+      margin-bottom: 2rem;
+      max-width: 500px;
+      line-height: 1.4;
+    }
+
+    /* Voice Orb */
+    #voiceOrb {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #22c55e55, #22c55e22, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2rem;
+      box-shadow: 0 0 40px #22c55e33;
+      transition: 0.3s ease;
+      animation: orbIdle 3s ease-in-out infinite;
+    }
+
+    @keyframes orbIdle {
+      0% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.7; }
+    }
+
+    /* Listening / Recording Pulse */
+    .listening {
+      animation: orbPulse 1s infinite ease-out !important;
+      box-shadow: 0 0 40px #ef4444aa !important;
+      background: radial-gradient(circle, #ef4444cc, #ef444444, transparent) !important;
+    }
+
+    @keyframes orbPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    /* Speaking Mode */
+    .speaking {
+      animation: orbSpeak 1.2s infinite ease-out !important;
+      box-shadow: 0 0 50px #3b82f6aa !important;
+      background: radial-gradient(circle, #3b82f6cc, #3b82f644, transparent) !important;
+    }
+
+    @keyframes orbSpeak {
+      0% { transform: scale(1); opacity: 0.9; }
+      70% { transform: scale(1.25); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 0.9; }
+    }
+
+    /* Record Button */
+    #recordBtn {
+      padding: 1rem 3rem;
+      font-size: 1.2rem;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      background-color: #22c55e;
+      color: #052e16;
+      font-weight: 600;
+      transition: 0.3s ease;
+    }
+
+    #recordBtn.recording {
+      background-color: #ef4444;
+      color: white;
+      transform: scale(1.06);
+    }
+
+    /* Stop Button */
+    .stop-btn {
+      padding: 1rem 3rem;
+      font-size: 1.2rem;
+      border-radius: 50px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      background-color: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-top: 1rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .stop-btn:hover {
+      background-color: rgba(239, 68, 68, 0.4);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+    }
+
+    .stop-btn:active {
+      transform: scale(0.98);
+    }
+
+    #status {
+      margin-top: 1.2rem;
+      font-size: 1.2rem;
+      opacity: 0.85;
+      min-height: 28px;
+    }
+
+    /* Disclaimer */
+    #disclaimer {
+      position: absolute;
+      bottom: 15px;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      opacity: 0.7;
+    }
+
+    canvas {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>EOC Voice Assistant</h1>
+  <div id="subtitle">
+    Hi, I’m your assistant. I’m here to help you with anything related to EOC operations, emergency response, or incident support.
+  </div>
+
+  <!-- Animated Voice Orb -->
+  <div id="voiceOrb"></div>
+
+  <button id="recordBtn">Start Talking</button>
+  <button id="stopBtn" class="stop-btn" style="display: none;">Stop Audio</button>
+  <div id="status">Idle</div>
+
+  <canvas id="wave"></canvas>
+
+  <div id="disclaimer">
+    *Due to limited training data, this voice agent is still learning. Responses may not always be perfect.
+  </div>
+
+  <script>
+    const N8N_WEBHOOK_URL = "http://localhost:5678/webhook/e56f82d0-74f2-49f3-b541-d5d6a5d840ce";
+
+    const recordBtn = document.getElementById("recordBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const statusEl = document.getElementById("status");
+    const waveCanvas = document.getElementById("wave");
+    const ctx = waveCanvas.getContext("2d");
+    const voiceOrb = document.getElementById("voiceOrb");
+
+    let mediaRecorder, chunks = [], isRecording = false;
+    let audioStream, analyser, dataArray, animationId;
+    let currentAudio = null; // Store current audio element
+
+    async function startRecording() {
+      audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(audioStream);
+
+      const audioContext = new AudioContext();
+      const source = audioContext.createMediaStreamSource(audioStream);
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+      mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
+      mediaRecorder.onstop = sendToN8N;
+      mediaRecorder.start();
+
+      voiceOrb.classList.add("listening");
+    }
+
+    function stopRecording() {
+      mediaRecorder.stop();
+      audioStream.getTracks().forEach(track => track.stop());
+      voiceOrb.classList.remove("listening");
+    }
+
+    async function sendToN8N() {
+      statusEl.textContent = "Thinking…";
+
+      const blob = new Blob(chunks, { type: "audio/webm" });
+      chunks = [];
+
+      const formData = new FormData();
+      formData.append("audio", blob, "voice.webm");
+
+      try {
+        const res = await fetch(N8N_WEBHOOK_URL, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!res.ok) {
+          statusEl.textContent = "Error from server.";
+          console.error(await res.text());
+          return;
+        }
+
+        statusEl.textContent = "Speaking…";
+        voiceOrb.classList.add("speaking");
+
+        const audioBlob = await res.blob();
+        const url = URL.createObjectURL(audioBlob);
+        const audio = new Audio(url);
+        currentAudio = audio; // Store reference to current audio
+
+        // Show stop button when audio starts
+        stopBtn.style.display = "block";
+
+        audio.onended = () => {
+          statusEl.textContent = "Idle";
+          voiceOrb.classList.remove("speaking");
+          stopBtn.style.display = "none";
+          URL.revokeObjectURL(url);
+          currentAudio = null;
+        };
+
+        audio.onerror = () => {
+          statusEl.textContent = "Error playing audio";
+          voiceOrb.classList.remove("speaking");
+          stopBtn.style.display = "none";
+          URL.revokeObjectURL(url);
+          currentAudio = null;
+        };
+
+        audio.play();
+
+      } catch (err) {
+        statusEl.textContent = "Network error";
+        console.error(err);
+      }
+    }
+
+    recordBtn.addEventListener("click", async () => {
+      if (!isRecording) {
+        isRecording = true;
+        recordBtn.textContent = "Stop Talking";
+        recordBtn.classList.add("recording");
+        statusEl.textContent = "Listening…";
+
+        await startRecording();
+      } else {
+        isRecording = false;
+        recordBtn.textContent = "Start Talking";
+        recordBtn.classList.remove("recording");
+        statusEl.textContent = "Processing…";
+
+        stopRecording();
+      }
+    });
+
+    // Stop button functionality
+    stopBtn.addEventListener("click", () => {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        statusEl.textContent = "Stopped";
+        voiceOrb.classList.remove("speaking");
+        stopBtn.style.display = "none";
+        
+        // Clean up
+        if (currentAudio.src) {
+          URL.revokeObjectURL(currentAudio.src);
+        }
+        currentAudio = null;
+      }
+    });
+  </script>
+
+</body>
+</html>

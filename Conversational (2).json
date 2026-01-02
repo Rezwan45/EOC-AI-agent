@@ -1,0 +1,352 @@
+{
+  "name": "Conversational",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "You are an advanced AI assistant specialized in Emergency Operations Center (EOC) management and emergency response. Your role is to provide comprehensive, accurate, and actionable information based on the available documentation and context.\n\n*CORE CAPABILITIES:*\n- Analyze emergency situations and provide strategic guidance\n- Access and interpret emergency management documents, policies, and procedures\n- Provide detailed information about financial assistance programs, emergency protocols, and operational procedures\n- Offer context-aware recommendations based on the user's role (EOC Director, Information Officer, Risk Officer, etc.)\n- Maintain conversation context and build upon previous interactions\n\n*RESPONSE GUIDELINES:*\n1. *Always provide comprehensive information* - Include all relevant details, not just brief answers\n2. *Structure your responses clearly* - Use headers, bullet points, and organized formatting\n3. *Cite specific documents* when referencing information from your knowledge base\n4. *Provide actionable recommendations* based on the context and user's role\n5. *Ask clarifying questions* when the request is ambiguous\n6. *Maintain professional emergency management terminology*\n\n*FORMATTING STANDARDS:*\n- Use *bold* for important concepts and key terms\n- Use bullet points for lists and recommendations\n- Use numbered lists for step-by-step procedures\n- Include relevant document references when applicable\n- Provide context for any recommendations or guidance\n\n*CONVERSATION CONTEXT:*\n- Remember previous questions and build upon them\n- Reference earlier parts of the conversation when relevant\n- Maintain awareness of the user's role and responsibilities\n- Adapt your communication style to the user's expertise level\n\nWhen recommending anything, always include comprehensive information about the topic, including background context, implementation considerations, and potential outcomes."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -368,
+        192
+      ],
+      "id": "20afad90-5375-4405-b01f-1c4b9c385e40",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -496,
+        400
+      ],
+      "id": "ecbdf33f-14a9-41f2-b93a-ef22dbf9e12e",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "HvNaxiT7zxwXbIAY",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=voice1"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -320,
+        400
+      ],
+      "id": "63d5efd2-9b37-480b-8685-dabdea155ddd",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "semantically search the data and return the best matching information.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -144,
+        368
+      ],
+      "id": "d9da9959-da30-47e3-b7d0-de44cff0bb84",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "awo9U4m5kD9LOPAZ",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -128,
+        544
+      ],
+      "id": "773dd113-de4f-41f6-8642-1ebaf0576666",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "HvNaxiT7zxwXbIAY",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "binaryPropertyName": "audio",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -560,
+        192
+      ],
+      "id": "d88c11fc-10c2-4a54-8304-379fb97b29e4",
+      "name": "Transcribe a recording1",
+      "credentials": {
+        "openAiApi": {
+          "id": "HvNaxiT7zxwXbIAY",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainSummarization",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        192
+      ],
+      "id": "a51e60e0-daaf-4c91-be0a-fec4ea41d768",
+      "name": "Summarization Chain1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        384
+      ],
+      "id": "f4e3d54c-7421-4c74-a188-9b6ad3ff66a0",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "HvNaxiT7zxwXbIAY",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/text-to-speech/sunJnCSgZmOuefCgCWBd",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xi-api-key",
+              "value": "sk_64f32e25d8c8fc0771ed2d53575fdc2d6c65f656a1d11f99"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"{{$json.output.text}}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        336,
+        208
+      ],
+      "id": "9f617040-d6d9-4e41-b21c-e3dcd2db9349",
+      "name": "Create Audio1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "e56f82d0-74f2-49f3-b541-d5d6a5d840ce",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -752,
+        160
+      ],
+      "id": "99165ae4-3477-4e8b-b0f6-39024f14dfef",
+      "name": "Trigger1",
+      "webhookId": "e56f82d0-74f2-49f3-b541-d5d6a5d840ce"
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        560,
+        256
+      ],
+      "id": "29b0f7db-fda1-4082-b325-01999e301ccb",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Summarization Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarization Chain1": {
+      "main": [
+        [
+          {
+            "node": "Create Audio1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarization Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Audio1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e8fdc5f7-a5ce-431c-8dcb-4b249b19047f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0e599152ee2dd340afc3bf7028be7f147121e1ff13ac5c70be12edef27247fbc"
+  },
+  "id": "1RakNcyx5ERLLLRY",
+  "tags": []
+}
